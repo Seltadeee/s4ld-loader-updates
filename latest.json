@@ -1,0 +1,4 @@
+{
+ "data": "{\"app\":\"s4ld-loader\",\"version\":\"1.0.14\",\"date\":\"2026-12-11T00:08:42.013Z\",\"notes\":\"Mise à jour de sécurité et corrections.\",\"base\":\"https://raw.githubusercontent.com/Seltadeee/s4ld-loader-updates/20dd589d7a4392e40441921320984cbd70d4809c/files/\",\"files\":{\"CSXS/manifest.xml\":[\"c5448c7fb1e228c3967f15f31a9f1e1ccd057a1f305cea07464a2aae71e72109\",1921],\"js/lib/license-config.js\":[\"a2cfc4da681cbab069019ed06c7860855b7a17e3d97118a410fb3a1298c2697c\",941],\"js/lib/license.js\":[\"cecc86fa2624a532db7327a6eb6053377c3d14c0758f9496fd75f01c56f7715f\",15473]}}",
+ "sig": "Y8hO6jJi37XFwmxHx52vRJn+but6n+n04ybapdHsmkJ4/Fwr08cZvEUSsgDOdQa1ofoEMyKsMYxNqbxZwQBqDw=="
+}
