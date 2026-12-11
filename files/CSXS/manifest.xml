@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ExtensionManifest Version="7.0"
     ExtensionBundleId="com.s4ld.loader"
-    ExtensionBundleVersion="1.0.15"
+    ExtensionBundleVersion="1.0.16"
     ExtensionBundleName="S4LD loader"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 
   <ExtensionList>
-    <Extension Id="com.s4ld.loader.panel" Version="1.0.15" />
+    <Extension Id="com.s4ld.loader.panel" Version="1.0.16" />
   </ExtensionList>
 
   <ExecutionEnvironment>

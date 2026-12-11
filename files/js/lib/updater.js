@@ -1,7 +1,9 @@
 /* S4LD loader — mises à jour automatiques, directement dans After Effects (sans nouveau ZIP).
-   - latest.json (dépôt GitHub public s4ld-loader-updates) décrit la dernière version : numéro, nouveautés,
-     liste des fichiers avec leur empreinte SHA-256. Il est SIGNÉ (Ed25519) : le panneau refuse tout fichier
-     de mise à jour qui n'a pas été signé avec la clé secrète de l'éditeur (Documents\S4LD - Sources\Secret).
+   - RÉSERVÉES AUX LICENCES ACTIVES : le panneau demande la dernière version au serveur S4LD avec sa clé, son activation
+     et l'empreinte de ce PC (server/worker.template.js). Sans licence valide sur ce PC : aucune mise à jour.
+   - La description de la version (numéro, nouveautés, empreinte SHA-256 de chaque fichier) est SIGNÉE (Ed25519) :
+     le panneau refuse toute mise à jour qui n'a pas été signée avec la clé secrète de l'éditeur
+     (Documents\S4LD - Sources\Secret), même si elle vient du serveur.
    - Seuls les fichiers qui ont changé sont téléchargés ; chacun est vérifié (taille + SHA-256) avant d'être installé.
    - Copie de développement (fichier .debug présent) : on regarde s'il y a une nouvelle version, mais on n'installe
      jamais rien (sinon le dossier des sources serait écrasé).
@@ -9,9 +11,9 @@
      le panneau est bloqué jusqu'à l'installation (même hors ligne, la dernière exigence connue est retenue). */
 (function (g) {
   'use strict';
-  const LATEST_URL = 'https://raw.githubusercontent.com/Seltadeee/s4ld-loader-updates/main/latest.json';
+  const SERVER = 'https://s4ld-api.epictony9494.workers.dev';
   const PUBLIC_KEY = '-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAxMMq4iURFsY4Jo+ojzOSqfzgOXS7MreMwRxEbLJKb08=\n-----END PUBLIC KEY-----\n';
-  const BASE_OK = /^https:\/\/raw\.githubusercontent\.com\/Seltadeee\/s4ld-loader-updates\/[0-9a-f]{40}\/files\/$/;
+  const BASE_OK = /^https:\/\/s4ld-api\.epictony9494\.workers\.dev\/v1\/file\/$/; // fichiers : <base><sha256>
 
   const fs = Host.fs, pathM = Host.path;
   const crypto = Host.node('crypto'), https = Host.node('https');
@@ -35,15 +37,19 @@
   }
 
   // ------------------------------------------------------------- réseau
+  const Buf = () => Host.node('buffer').Buffer;
+  let ticket = null; // autorisation de téléchargement donnée par le serveur avec la dernière version (1 h)
+
   function get(url, hops) {
     return new Promise((res, rej) => {
       if (!https) return rej(new Error('NO_NODE'));
       if ((hops || 0) > 5) return rej(new Error('UPD_NET|trop de redirections'));
-      const req = https.get(url, { headers: { 'User-Agent': 'S4LD-loader', 'Cache-Control': 'no-cache' } }, r => {
+      const req = https.get(url, { headers: { 'User-Agent': 'S4LD-loader', 'Cache-Control': 'no-cache', 'X-S4LD-Ticket': ticket || '' } }, r => {
         if ([301, 302, 303, 307, 308].indexOf(r.statusCode) >= 0 && r.headers.location) {
           r.resume();
           return get(new URL(r.headers.location, url).toString(), (hops || 0) + 1).then(res, rej);
         }
+        if (r.statusCode === 403) { r.resume(); return rej(new Error('UPD_LIC')); }
         if (r.statusCode !== 200) { r.resume(); return rej(new Error('UPD_NET|code ' + r.statusCode)); }
         const parts = [];
         r.on('data', c => parts.push(c));
@@ -55,19 +61,40 @@
     });
   }
 
-  // latest.json -> { version, notes, base, files: { chemin: [sha256, taille] } } (signature vérifiée)
+  function post(url, body) {
+    return new Promise((res, rej) => {
+      if (!https) return rej(new Error('NO_NODE'));
+      const data = JSON.stringify(body), u = new URL(url);
+      const req = https.request({ method: 'POST', hostname: u.hostname, path: u.pathname, headers: { 'Content-Type': 'application/json', 'Content-Length': Buf().byteLength(data), 'User-Agent': 'S4LD-loader' } }, r => {
+        const parts = [];
+        r.on('data', c => parts.push(c));
+        r.on('end', () => { let j = null; try { j = JSON.parse(Buf().concat(parts).toString('utf8')); } catch (e) { /* pas du JSON */ } res({ status: r.statusCode, body: j }); });
+        r.on('error', e => rej(new Error('UPD_NET|' + e.message)));
+      });
+      req.on('error', e => rej(new Error('UPD_NET|' + e.message)));
+      req.setTimeout(30000, () => req.destroy(new Error('pas de réponse')));
+      req.end(data);
+    });
+  }
+
+  // dernière version (serveur S4LD, licence obligatoire) -> { version, notes, base, files: { chemin: [sha256, taille] } } ou null
   async function fetchLatest() {
-    const raw = await get(LATEST_URL + '?t=' + Date.now());
-    let doc;
-    try { doc = JSON.parse(raw.toString('utf8')); } catch (e) { throw new Error('UPD_SIG'); }
+    const c = g.License && g.License.creds && g.License.creds();
+    if (!c) throw new Error('UPD_LIC');
+    const r = await post(SERVER + '/v1/update', { key: c.key, activation_id: c.aid, fp: c.fp });
+    if (r.status === 403 || r.status === 400) throw new Error('UPD_LIC');
+    if (r.status !== 200 || !r.body || !r.body.ok) throw new Error('UPD_NET|code ' + r.status);
+    const doc = r.body.latest;
+    if (!doc) return null; // aucune version publiée sur le serveur
+    ticket = r.body.ticket || null;
     if (!doc || typeof doc.data !== 'string' || typeof doc.sig !== 'string' || !crypto || !crypto.verify) throw new Error('UPD_SIG');
     let ok = false;
-    try { ok = crypto.verify(null, Host.node('buffer').Buffer.from(doc.data, 'utf8'), PUBLIC_KEY, Host.node('buffer').Buffer.from(doc.sig, 'base64')); }
+    try { ok = crypto.verify(null, Buf().from(doc.data, 'utf8'), PUBLIC_KEY, Buf().from(doc.sig, 'base64')); }
     catch (e) { ok = false; }
     if (!ok) throw new Error('UPD_SIG');
     const d = JSON.parse(doc.data);
     if (d.app !== 's4ld-loader' || !d.version || !BASE_OK.test(d.base || '') || !d.files) throw new Error('UPD_SIG');
-    Object.keys(d.files).forEach(p => { if (!safeRel(p)) throw new Error('UPD_SIG'); });
+    Object.keys(d.files).forEach(p => { if (!safeRel(p) || !/^[0-9a-f]{64}$/.test(String(d.files[p][0]))) throw new Error('UPD_SIG'); });
     return d;
   }
   // chemin relatif propre, dans le dossier de l'extension (jamais « .. », jamais absolu, jamais .debug)
@@ -84,7 +111,9 @@
   // vérifiée à chaque ouverture du panneau (latest.json fait quelques Ko)
   async function check() {
     if (!Host.inCEP && !g.S4LD_UPDATER_TEST) return null;
+    if (!(g.License && g.License.creds && g.License.creds())) return null; // pas de licence active : pas de mise à jour
     const d = await fetchLatest();
+    if (!d) return null;
     Store.set('updCheck', Date.now());
     // « min » (facultatif) : plus petite version autorisée. Ignorée si elle dépasse la version publiée (sinon blocage sans issue).
     const min = typeof d.min === 'string' && /^\d+(\.\d+){0,3}$/.test(d.min) && !newer(d.min, d.version) ? d.min : null;
@@ -133,6 +162,7 @@
   // onStep(texte) ; -> { version, files: n }
   async function install(d, onStep) {
     if (isDev()) throw new Error('UPD_DEV');
+    await fetchLatest(); // nouveau ticket de téléchargement (celui de l'ouverture du panneau a pu expirer)
     const todo = Object.keys(d.files).filter(rel => localSha(rel) !== d.files[rel][0]);
     const total = todo.reduce((a, rel) => a + d.files[rel][1], 0);
     const os = Host.node('os');
@@ -143,7 +173,7 @@
     for (let i = 0; i < todo.length; i++) {
       const rel = todo[i], want = d.files[rel];
       onStep('Téléchargement de la ' + d.version + '… ' + (total ? Math.floor(got / total * 100) : 100) + ' %');
-      const buf = await get(d.base + rel.split('/').map(encodeURIComponent).join('/'));
+      const buf = await get(d.base + want[0]);
       if (buf.length !== want[1] || sha(buf) !== want[0]) throw new Error('UPD_HASH|' + rel);
       const f = pathM.join(stage, rel);
       Host.mkdirp(pathM.dirname(f));
@@ -181,7 +211,8 @@
     const v = current();
     if (err) return info('Version installée : <b>' + esc(v) + '</b><br>Impossible de vérifier les mises à jour : ' + esc(UI.errText(err)));
     if (d) return info('Version installée : <b>' + esc(v) + '</b> — la <b>' + esc(d.version) + '</b> est disponible.');
-    info('Version installée : <b>' + esc(v) + '</b>' + (latest ? ' — à jour.' : '') + (isDev() ? '<br>Copie de développement : les mises à jour ne s\'installent pas ici.' : ''));
+    const lic = !!(g.License && g.License.creds && g.License.creds());
+    info('Version installée : <b>' + esc(v) + '</b>' + (latest ? ' — à jour.' : '') + (isDev() ? '<br>Copie de développement : les mises à jour ne s\'installent pas ici.' : (lic ? '' : '<br>Les mises à jour arrivent ici dès que ta licence est active.')));
     const b = $('#updInstall'); if (b) b.hidden = true;
   }
 
@@ -231,7 +262,9 @@
     if ($('#updInstall')) $('#updInstall').addEventListener('click', go);
     if ($('#updCheck')) $('#updCheck').addEventListener('click', () => run(true));
     if ($('#updBarClose')) $('#updBarClose').addEventListener('click', () => showBar(null));
-    setTimeout(() => run(false), 4000); // au démarrage, sans gêner le chargement du panneau ; silencieux si pas d'internet
+    // au démarrage, une fois la licence active, sans gêner le chargement du panneau ; silencieux si pas d'internet
+    const later = () => setTimeout(() => run(false), 4000);
+    if (g.License && g.License.whenOk) g.License.whenOk(later); else later();
   }
 
   g.Updater = { init, check, install, current, newer, fetchLatest, isDev, required };

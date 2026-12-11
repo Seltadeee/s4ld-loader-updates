@@ -8,6 +8,7 @@
     sandbox: false,
     buyUrl: 'https://buy.polar.sh/polar_cl_u2JPTOEB7l1rMuoOeHpzi3cp3an7i2DwLSZce4SmwtP', // lien d'achat (50 €)
     portalUrl: 'https://polar.sh/s4ld/portal',              // espace client : l'acheteur y trouve sa clé
+    contentUrl: 'https://s4ld-api.epictony9494.workers.dev/v1/content', // serveur de contenu (Cloudflare Worker, voir server/LISEZMOI.md)
     graceDays: 7                                            // jours sans internet tolérés
   });
 })();

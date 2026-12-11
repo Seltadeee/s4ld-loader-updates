@@ -117,7 +117,7 @@
 
   // ------------------------------------------------------------- état
   let rec = null, state = 'boot', reason = '', waiters = [];
-  const unlocked = () => state === 'ok' || state === 'dev' || state === 'preview';
+  const unlocked = () => state === 'ok' || state === 'preview'; // preview : seulement hors After Effects (aperçu navigateur)
   function setState(s, why) {
     state = s; reason = why || '';
     if (s === 'locked') showLock(); else hideLock();
@@ -132,7 +132,7 @@
     let r;
     try { r = await post('/customer-portal/license-keys/validate', body); } catch (e) { return offline(); }
     const v = r.body || {}, a = v.activation;
-    if (r.status === 200 && a && a.id === rec.aid && (!a.meta || !a.meta.fp || a.meta.fp === rec.fp)) {
+    if (r.status === 200 && a && a.id === rec.aid && a.meta && a.meta.fp === rec.fp) {
       rec.ok = Date.now(); writeRec(rec);
       if (state !== 'ok') setState('ok'); else renderCard();
       return true;
@@ -233,8 +233,7 @@
     const info = document.getElementById('licInfo');
     if (!info) return;
     let html;
-    if (state === 'dev') html = '<b class="warn">Licence coupée</b> (mode développeur) : remplis <code>organizationId</code> dans <code>js/lib/license-config.js</code> avant de vendre l\'extension.';
-    else if (!real) html = 'Aperçu hors After Effects : la licence s\'active et se vérifie dans AE.';
+    if (!real) html = 'Aperçu hors After Effects : la licence s\'active et se vérifie dans AE.';
     else if (rec) html = 'Clé <code>' + esc(mask(rec.key)) + '</code><br>Activée sur <b>' + esc(rec.label) + '</b><br>Dernière vérification : ' + ago(rec.ok);
     else html = 'Pas de licence active sur ce PC.';
     info.innerHTML = html;
@@ -274,6 +273,8 @@
     start, activate, deactivate, check,
     get state() { return state; },
     allow: fn => unlocked() || !!ALWAYS[fn],
+    // clé + activation de ce PC, pour le serveur de contenu (js/lib/content.js) ; null tant que la licence n'est pas active
+    creds: () => (state === 'ok' && rec ? { key: rec.key, aid: rec.aid, fp: rec.fp } : null),
     whenOk(fn) { if (unlocked()) fn(); else waiters.push(fn); }
   };
 })(window);

@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S4LD loader</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+      <symbol id="i-curve" viewBox="0 0 24 24"><path d="M4 20C10 20 9 4 20 4"/><path d="M4 20l5-9M20 4l-6 2"/><circle cx="9" cy="11" r="1.6"/><circle cx="14" cy="6" r="1.6"/></symbol>
+      <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h2.5l2-5 3 10 3-14 3 17 2.5-11 1.5 3H22"/></symbol>
+      <symbol id="i-cross" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></symbol>
+      <symbol id="i-knife" viewBox="0 0 24 24"><path d="M3.5 20.5 11 13"/><path d="M10 14 20.5 3.5c.6 4.6-1.4 9-6 11.5L10 14Z"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3c.8 4.6 2.4 6.2 7 7-4.6.8-6.2 2.4-7 7-.8-4.6-2.4-6.2-7-7 4.6-.8 6.2-2.4 7-7Z"/><path d="M19 15.5c.3 1.8 1 2.5 2.5 2.8-1.5.3-2.2 1-2.5 2.7-.3-1.7-1-2.4-2.5-2.7 1.5-.3 2.2-1 2.5-2.8Z"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17.5 7H20M4 17h2.5M11 17h9"/><circle cx="15.2" cy="7" r="2.2"/><circle cx="8.8" cy="17" r="2.2"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a1.5 1.5 0 0 1 1.5-1.5H9l2 2h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4.5H15"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9Z"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/></symbol>
+      <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="2.8"/><circle cx="6" cy="17.5" r="2.8"/><path d="M8.4 8 20 18.5M8.4 16 20 5.5"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2.5 5 13.5h6.5l-1 8 8.5-11h-6.5Z"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7Z"/></symbol>
+      <symbol id="i-marker" viewBox="0 0 24 24"><path d="M7 3.5h10v12l-5 4.5-5-4.5Z"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.5 19.5h4L19 9l-4-4L4.5 15.5Z"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="m4 17 5-5 4 4 2.5-2.5L20 18"/><circle cx="15.5" cy="9.5" r="1.5"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5.5 8.5 12l6.5 6.5"/></symbol>
+      <!-- icônes des catégories de presets -->
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+      <symbol id="c-shake" viewBox="0 0 24 24"><path d="M13.5 2.5 5 13.5h6.5l-1 8 8.5-11h-6.5Z"/></symbol>
+      <symbol id="c-cc" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.5-1-2.6 0-1 .8-1.7 1.8-1.7h2.2a3.7 3.7 0 0 0 3.7-3.7c0-4.2-3.8-7.3-8.5-7.3Z"/><circle cx="7.8" cy="11.5" r="1.1"/><circle cx="10.5" cy="7.6" r="1.1"/><circle cx="15" cy="7.8" r="1.1"/></symbol>
+      <symbol id="c-text" viewBox="0 0 24 24"><path d="M5 6.5V5h14v1.5M12 5v14M9 19h6"/></symbol>
+      <symbol id="c-warp" viewBox="0 0 24 24"><path d="m12 3 7.8 4.5v9L12 21l-7.8-4.5v-9Z"/></symbol>
+      <symbol id="c-transition" viewBox="0 0 24 24"><path d="M3.5 7h4c3.5 0 5.5 10 9 10h4M3.5 17h4c1.2 0 2.2-1.2 3-2.8M13.5 9.8c.8-1.6 1.8-2.8 3-2.8h4M18 4.5 20.5 7 18 9.5M18 14.5l2.5 2.5-2.5 2.5"/></symbol>
+      <symbol id="c-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.3v5.4M8.3 11h5.4"/></symbol>
+      <symbol id="c-blur" viewBox="0 0 24 24"><path d="M12 3.5c3.5 4.2 5.5 7.4 5.5 10a5.5 5.5 0 0 1-11 0c0-2.6 2-5.8 5.5-10Z"/></symbol>
+      <symbol id="c-glow" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></symbol>
+      <symbol id="c-flash" viewBox="0 0 24 24"><path d="M12 3c.8 4.6 2.4 6.2 7 7-4.6.8-6.2 2.4-7 7-.8-4.6-2.4-6.2-7-7 4.6-.8 6.2-2.4 7-7Z"/></symbol>
+      <symbol id="c-glitch" viewBox="0 0 24 24"><path d="M4 6h9M15.5 6H20M4 10h4M10.5 10H20M4 14h11M17.5 14H20M4 18h6M12.5 18H20"/></symbol>
+      <symbol id="c-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+      <symbol id="c-camera" viewBox="0 0 24 24"><path d="M4.5 8h3l1.5-2.5h6L16.5 8h3a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8Z"/><circle cx="12" cy="13" r="3.3"/></symbol>
+      <symbol id="c-overlay" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="12" height="12" rx="2"/><rect x="8.5" y="8.5" width="12" height="12" rx="2"/></symbol>
+      <symbol id="c-other" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/></symbol>
+      <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6.5V5h14v1.5M12 5v14M9 19h6"/></symbol>
+      <symbol id="i-screen"viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="13" rx="1.6"/><path d="M9 21h6M12 17.5V21"/><circle cx="12" cy="9.6" r="2.1"/><path d="M8.3 15.3c.7-1.6 2-2.4 3.7-2.4s3 .8 3.7 2.4"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img class="avatar" src="assets/brand/avatar.jpg" alt="">
+        <img class="brand-icon" src="assets/brand/icon.svg" alt="">
+        <span class="brand-name"><span class="logo-txt">S4LD</span><b>loader</b></span>
+      </div>
+      <div class="top-r">
+        <button class="icon-btn help-btn" id="tutoBtn" title="Tuto : relancer la visite guidée">?</button>
+        <div class="host-pill" id="hostPill"><i></i><span>Connexion…</span></div>
+      </div>
+    </header>
+    <div class="upd-bar" id="updBar" hidden>
+      <span id="updBarText">Mise à jour disponible</span>
+      <button class="btn primary" id="updBarBtn"><svg class="i"><use href="#i-refresh"/></svg>Installer</button>
+      <button class="icon-btn" id="updBarClose" title="Plus tard"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab-btn active" data-tab="presets" title="Presets"><svg class="i"><use href="#i-layers"/></svg><span>Presets</span></button>
+      <button class="tab-btn" data-tab="beats" title="Marqueurs"><svg class="i"><use href="#i-wave"/></svg><span>Marqueurs</span></button>
+      <button class="tab-btn" data-tab="kills" title="Dossier CLIPS"><svg class="i"><use href="#i-cross"/></svg><span>Dossier CLIPS</span></button>
+      <button class="tab-btn" data-tab="knives" title="Slow / Reverse"><svg class="i"><use href="#i-knife"/></svg><span>Slow / Reverse</span></button>
+      <button class="tab-btn" data-tab="text" title="Texte"><svg class="i"><use href="#i-text"/></svg><span>Texte</span></button>
+      <button class="tab-btn" data-tab="effects" title="Effets"><svg class="i"><use href="#i-spark"/></svg><span>Effets</span></button>
+      <button class="tab-btn" data-tab="greenscreen" title="Green Screen"><svg class="i"><use href="#i-screen"/></svg><span>Green Screen</span></button>
+      <button class="tab-btn icon-only" data-tab="settings" title="Réglages"><svg class="i"><use href="#i-gear"/></svg></button>
+    </nav>
+
+    <main class="views">
+      <!-- ============================== 1. PRESETS -->
+      <section class="view active" id="view-presets">
+        <div class="toolbar">
+          <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="presetSearch" type="search" placeholder="Rechercher un preset…"></label>
+          <button class="icon-btn" id="presetFolderBtn" title="Choisir le dossier de presets"><svg class="i"><use href="#i-folder"/></svg></button>
+          <button class="icon-btn" id="presetRefreshBtn" title="Actualiser la liste"><svg class="i"><use href="#i-refresh"/></svg></button>
+        </div>
+        <div class="chips" id="presetCats"></div>
+        <div class="seg full" id="presetTarget" title="Auto : calque d'effet, sauf presets texte et presets qui animent le calque (posés sur le calque sélectionné)">
+          <button data-v="auto">Auto</button><button data-v="adjust">Calque d'effet</button><button data-v="selected">Calque sélectionné</button>
+        </div>
+        <div class="pgrid" id="presetList"></div>
+        <div class="empty" id="presetEmpty" hidden>
+          <svg class="empty-ico"><use href="#i-layers"/></svg>
+          <p><b>Aucun preset trouvé</b><br>Choisis le dossier qui contient tes fichiers <code>.ffx</code>.</p>
+          <div class="row center">
+            <button class="btn primary" id="presetPickBtn"><svg class="i"><use href="#i-folder"/></svg>Choisir un dossier</button>
+            <button class="btn" id="presetAEBtn">Presets utilisateur d'AE</button>
+          </div>
+        </div>
+        <p class="tip">Astuce : mets une image <code>.png/.gif/.webm</code> du même nom à côté d'un preset pour avoir son aperçu.</p>
+      </section>
+
+      <!-- ============================== 2. BEATS -->
+      <section class="view" id="view-beats">
+        <div class="seg full" id="beatMode" title="Clap : marqueurs sur les gros coups de la musique · IB : marqueurs à chaque changement de plan d'une vidéo">
+          <button data-v="clap">Clap</button><button data-v="ib">IB</button>
+        </div>
+
+        <!-- Clap : marqueurs sur les gros coups de la musique (sensibilité réglable, autres réglages par défaut) -->
+        <div class="subview" id="beatClap">
+          <div class="card">
+            <div class="card-h"><span class="step">1</span>Sélectionne ta musique dans la timeline</div>
+            <button class="btn primary wide" id="beatAnalyze"><svg class="i"><use href="#i-wave"/></svg>Analyser la musique</button>
+            <div class="wave-wrap">
+              <canvas id="beatCanvas"></canvas>
+              <div class="wave-empty" id="beatWaveEmpty">La forme d'onde et les pics apparaîtront ici</div>
+            </div>
+            <div class="meta" id="beatMeta"></div>
+          </div>
+          <div class="card compact">
+            <label class="field"><span>Sensibilité</span><input type="range" id="beatSens" min="0" max="100" step="1"><output id="beatSensOut"></output></label>
+          </div>
+          <div class="row">
+            <button class="btn primary grow" id="beatPlace" disabled><svg class="i"><use href="#i-marker"/></svg>Placer les marqueurs</button>
+            <button class="icon-btn tall" id="beatClear" title="Effacer les marqueurs BEAT"><svg class="i"><use href="#i-trash"/></svg></button>
+          </div>
+        </div>
+
+        <!-- IB : un marqueur à chaque changement de plan d'une vidéo de référence (l'edit à copier) -->
+        <div class="subview" id="beatIB" hidden>
+          <div class="card">
+            <div class="card-h"><span class="step">1</span>Sélectionne la vidéo à copier dans la timeline</div>
+            <div class="field col" title="Nombre d'images par seconde lues dans la vidéo pour chercher les coupes. Auto = la cadence de la vidéo. Les marqueurs restent calés sur la timeline quel que soit ce choix."><span>Images/s</span><div class="seg" id="ibFps"><button data-v="0">Auto</button><button data-v="24">24</button><button data-v="25">25</button><button data-v="30">30</button><button data-v="50">50</button><button data-v="60">60</button></div></div>
+            <button class="btn primary wide" id="ibAnalyze"><svg class="i"><use href="#i-scissors"/></svg>Trouver les changements de plan</button>
+            <div class="ib-strip" id="ibStrip"><div class="wave-empty">Chaque nouveau plan apparaîtra ici</div></div>
+            <div class="meta" id="ibMeta"></div>
+          </div>
+          <div class="card compact">
+            <label class="field"><span>Sensibilité</span><input type="range" id="ibSens" min="0" max="100" step="1"><output id="ibSensOut"></output></label>
+          </div>
+          <div class="row">
+            <button class="btn primary grow" id="ibPlace" disabled><svg class="i"><use href="#i-marker"/></svg>Placer les marqueurs</button>
+            <button class="icon-btn tall" id="ibClear" title="Effacer les marqueurs IB"><svg class="i"><use href="#i-trash"/></svg></button>
+          </div>
+          <p class="tip">Clique sur une vignette pour l'enlever (ou la remettre) avant de placer. Les marqueurs « IB » vont sur la timeline de la compo, et servent aussi au calage des couteaux (Entre marqueurs).</p>
+        </div>
+      </section>
+
+      <!-- ============================== 3. KILLS -->
+      <section class="view" id="view-kills">
+        <div class="seg full" id="killMode" title="Crée son marqueur : couper un kill et le ranger · Dossier clip : reposer un kill déjà coupé">
+          <button data-v="make">Crée son marqueur</button><button data-v="lib">Dossier clip</button>
+        </div>
+
+        <!-- Crée son marqueur : clip -> marqueur sur le kill -> coupe auto (kill → +1 s) -> nom -> dossier -->
+        <div class="subview" id="killMake">
+          <div class="card kstep" id="killS1">
+            <div class="card-h"><span class="step">1</span>Choisis ton clip</div>
+            <button class="btn primary wide" id="killPick"><svg class="i"><use href="#i-folder"/></svg>Choisir un clip dans mes dossiers</button>
+            <button class="btn wide" id="killUseSel" title="Le clip est déjà dans la timeline : sélectionne-le puis clique">Prendre le clip sélectionné dans la timeline</button>
+            <div class="meta" id="killClip"></div>
+          </div>
+          <div class="card kstep off" id="killS2">
+            <div class="card-h"><span class="step">2</span>Place un marqueur sur le kill</div>
+            <p class="muted small">Dans la timeline : le clip est sélectionné, mets le curseur <b>pile sur le kill</b> et appuie sur <b>*</b> (pavé numérique). Le clip est coupé tout seul, du marqueur à <b>+1 s</b>.</p>
+            <div class="kwait" id="killWait"><span class="pulse"></span><span>En attente du marqueur…</span></div>
+            <button class="btn wide" id="killCutBtn"><svg class="i"><use href="#i-scissors"/></svg>Couper au marqueur</button>
+          </div>
+          <div class="card kstep off" id="killS3">
+            <div class="card-h"><span class="step">3</span>Renomme ton clip</div>
+            <div class="row">
+              <input class="txt grow" type="text" id="killName" maxlength="80" placeholder="Nom du clip (ex. Flick Ascent)">
+              <button class="btn primary" id="killNameOk"><svg class="i"><use href="#i-check"/></svg>OK</button>
+            </div>
+          </div>
+          <div class="card kstep off" id="killS4">
+            <div class="card-h"><span class="step">4</span>Range-le dans un dossier</div>
+            <div class="kfolders" id="killFolders"></div>
+          </div>
+          <button class="btn wide" id="killRestart" hidden><svg class="i"><use href="#i-refresh"/></svg>Recommencer avec un autre clip</button>
+        </div>
+
+        <!-- Dossier clip : les 4 dossiers ; un clic sur un clip = posé au curseur, déjà coupé, marqueur KILL au début -->
+        <div class="subview" id="killLib" hidden>
+          <div class="toolbar">
+            <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="killSearch" type="search" placeholder="Rechercher un clip…"></label>
+          </div>
+          <div class="toolbar" id="killLibBar" hidden>
+            <button class="icon-btn" id="killBack" title="Retour aux dossiers"><svg class="i"><use href="#i-back"/></svg></button>
+            <b class="grow" id="killLibTitle"></b>
+            <button class="icon-btn" id="killOpenDir" title="Ouvrir le dossier sur le PC"><svg class="i"><use href="#i-folder"/></svg></button>
+          </div>
+          <div class="kfolders big" id="killLibFolders"></div>
+          <div class="grid effects" id="killLibGrid" hidden></div>
+          <p class="tip" id="killLibTip">Place le curseur où tu veux le kill, puis clique sur un clip : il est posé au curseur, déjà coupé et sans le son, avec son marqueur <b>KILL</b> au début.</p>
+        </div>
+      </section>
+
+      <!-- ============================== 4. COUTEAUX -->
+      <section class="view" id="view-knives">
+        <div class="toolbar">
+          <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="knifeSearch" type="search" placeholder="Rechercher un couteau…"></label>
+          <button class="icon-btn creator-only" id="knifeAdd" title="Nouveau couteau (mode créateur)"><svg class="i"><use href="#i-plus"/></svg></button>
+        </div>
+        <div class="hintrow">
+          <p class="muted small" id="knifeHint">Sélectionne ton ou tes clips puis clique sur un couteau : l'effet démarre au début de chaque clip.</p>
+          <button class="icon-btn" id="knifeCurves" title="Changer les courbes des couteaux"><svg class="i"><use href="#i-curve"/></svg></button>
+        </div>
+        <div class="seg full" id="knifeMode" title="Slow → Reverse : le clip ralentit puis revient en arrière. Slow seul : le clip ralentit, sans retour en arrière.">
+          <button data-v="rev">Slow → Reverse</button><button data-v="slow">Slow seul</button>
+        </div>
+        <div class="grid knives" id="knifeGrid"></div>
+        <div class="card compact">
+          <div class="field" title="Entre marqueurs : 1) le clip glisse entre deux marqueurs (début sur le plus proche, fin sur le suivant ; sa 1re image ne change pas, rien n'est coupé) 2) les clés sont étirées du début à la fin, comme ALT + glisser 3) les courbes sont appliquées"><span>Calage</span><div class="seg" id="knifeFit"><button data-v="marker">Entre marqueurs</button><button data-v="end">Fin du clip</button><button data-v="none">Durée fixe</button></div></div>
+          <div class="field" id="knifeAnchorRow"><span>Départ</span><div class="seg" id="knifeAnchor"><button data-v="in">Début du clip</button><button data-v="cti">Curseur</button></div></div>
+          <div class="field"><span>Fluidité</span><div class="seg" id="knifeBlend"><button data-v="none">Aucune</button><button data-v="mix">Mélange</button><button data-v="pixel">Pixel Motion</button></div></div>
+          <label class="check" id="knifeExtendRow"><input type="checkbox" id="knifeExtend"><span>Rallonger le clip (on garde la fin)</span></label>
+          <label class="check"><input type="checkbox" id="knifeRipple"><span>Décaler les clips qui suivent</span></label>
+          <label class="check"><input type="checkbox" id="knifeMB"><span>Flou de mouvement</span></label>
+        </div>
+      </section>
+
+      <!-- ============================== 5. EFFETS -->
+      <section class="view" id="view-effects">
+        <div class="toolbar">
+          <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="fxSearch" type="search" placeholder="Rechercher un effet…"></label>
+          <button class="icon-btn creator-only" id="fxAdd" title="Capturer les effets du calque sélectionné (mode créateur)"><svg class="i"><use href="#i-plus"/></svg></button>
+        </div>
+        <div class="chips" id="fxCats"></div>
+        <div class="seg full" id="fxTarget" title="Où poser les effets">
+          <button data-v="selected">Clip sélectionné</button><button data-v="adjust">Calque d'effet</button>
+        </div>
+        <div class="grid effects" id="fxGrid"></div>
+        <p class="tip"><b>Clip sélectionné</b> (par défaut) : posé directement sur ton ou tes clips (sélectionne-les d'abord). <b>Calque d'effet</b> : posé au-dessus de ton clip. Les effets marqués de l'icône <b>Roto Brush</b> sont faits pour ton calque Roto Brush. Survole une vignette pour l'aperçu ; les effets animés démarrent au début du clip (ou du calque d'effet).</p>
+      </section>
+
+      <!-- ============================== 6. GREEN SCREEN -->
+      <section class="view" id="view-greenscreen">
+        <div class="toolbar">
+          <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="gsSearch" type="search" placeholder="Rechercher un green screen…"></label>
+        </div>
+        <p class="muted small">Place le curseur où tu veux l'effet, puis clique sur un green screen : la vidéo est posée au curseur, au-dessus du calque sélectionné (sinon tout en haut), avec ses effets déjà réglés.</p>
+        <div class="grid effects" id="gsGrid"></div>
+        <p class="tip">Survole une vignette pour voir la vidéo. Elle n'est importée qu'une fois par projet, dans le dossier « S4LD green screens ».</p>
+      </section>
+
+      <!-- ============================== 7. TEXTE -->
+      <section class="view" id="view-text">
+        <div class="card">
+          <div class="card-h"><span class="step">1</span>Sélectionne ta musique dans la timeline</div>
+          <div class="field col" title="Auto : la langue est devinée. Choisis-la si les paroles sortent dans la mauvaise langue."><span>Langue des paroles</span><div class="seg" id="txtLang"><button data-v="auto">Auto</button><button data-v="fr">Français</button><button data-v="en">Anglais</button></div></div>
+          <button class="btn primary wide" id="txtRun"><svg class="i"><use href="#i-text"/></svg>Transcrire les paroles</button>
+        </div>
+        <div class="card" id="txtCard" hidden>
+          <div class="card-h"><span class="step">2</span>Paroles, mot par mot</div>
+          <div class="meta" id="txtMeta"></div>
+          <div class="txt-list" id="txtList"></div>
+          <button class="btn ghost wide" id="txtCopy"><svg class="i"><use href="#i-check"/></svg>Copier le texte</button>
+        </div>
+        <div class="card compact">
+          <div class="field col" title="Police des calques de mots. Tape quelques lettres pour chercher parmi les polices installées sur ton PC. Vide = police par défaut d'After Effects."><span>Police</span>
+            <div class="row">
+              <input class="txt grow" id="txtFont" type="text" placeholder="Police par défaut d'After Effects" spellcheck="false" autocomplete="off">
+              <button class="icon-btn" id="txtFontReset" title="Revenir à la police par défaut"><svg class="i"><use href="#i-x"/></svg></button>
+            </div>
+            <div class="font-pick" id="txtFontPick" hidden></div>
+          </div>
+          <div class="field col" title="Animation posée sur chaque mot : l'entrée est calée sur le début du mot, la sortie sur sa fin."><span>Animation</span>
+            <div class="seg" id="txtAnim"><button data-v="none">Aucune</button><button data-v="fade-text">Fade text</button></div>
+          </div>
+        </div>
+        <div class="row" id="txtPlaceRow">
+          <button class="btn primary grow" id="txtPlace" disabled><svg class="i"><use href="#i-text"/></svg>Placer les mots sur la timeline</button>
+          <button class="icon-btn tall" id="txtClear" title="Effacer les calques de mots placés par S4LD"><svg class="i"><use href="#i-trash"/></svg></button>
+        </div>
+        <p class="tip">L'écoute se fait sur ton PC ; seuls l'artiste et le titre partent sur internet pour retrouver les vraies paroles (si elles existent, elles corrigent les mots mal entendus). Au premier usage, le modèle de reconnaissance (547 Mo) est téléchargé une seule fois. Seule la partie du calque visible dans la compo est transcrite ; compte environ 1 min par minute de musique. Clique sur un mot pour le corriger (vide = mot ignoré), survole-le pour voir son timing. Chaque mot devient un calque texte en majuscules au centre de la compo, du début du mot jusqu'au mot suivant.</p>
+      </section>
+
+      <!-- ============================== RÉGLAGES -->
+      <section class="view" id="view-settings">
+        <div class="card">
+          <div class="card-h">Export</div>
+          <p class="muted small">Exporte la compo ouverte en MP4 (H.264) : elle est ajoutée à la file de rendu d'After Effects et rendue tout de suite.</p>
+          <div class="row">
+            <button class="btn primary" id="exp60" title="Recommandé"><svg class="i"><use href="#i-star"/></svg>Exporter en 60 fps (recommandé)</button>
+            <button class="btn" id="exp120"><svg class="i"><use href="#i-play"/></svg>Exporter en 120 fps</button>
+          </div>
+          <p class="muted small"><b>60 fps recommandé</b> : fichier près de 5 fois plus léger (50 au lieu de 240 Mbit/s), et TikTok, Instagram et YouTube ne montrent pas plus de 60 i/s.</p>
+          <div class="row">
+            <span class="muted small">Dossier : <code id="expDir">celui du projet</code></span>
+            <button class="btn sm ghost" id="expDirBtn"><svg class="i"><use href="#i-folder"/></svg>Changer</button>
+          </div>
+          <p class="muted small">60 fps : CBR 50 Mbit/s, niveau 4.2 · 120 fps : CBR 240 Mbit/s, niveau 5.1 · codage matériel, son AAC 512 kbit/s, 48 kHz, 32 bits, stéréo.</p>
+        </div>
+        <div class="card">
+          <div class="card-h">Calque d'effet</div>
+          <div class="field col"><span>Durée (presets et effets non animés)</span>
+            <div class="seg" id="setAdjMode"><button data-v="auto">Auto</button><button data-v="selection">Sélection</button><button data-v="workarea">Zone de travail</button><button data-v="cti">Depuis le curseur</button></div>
+          </div>
+          <label class="check"><input type="checkbox" id="setTrim"><span>Caler la durée sur l'animation du preset</span></label>
+          <p class="muted small">Auto = durée des calques sélectionnés, sinon du curseur à la fin de la zone de travail.</p>
+        </div>
+        <div class="card">
+          <div class="card-h">Mode créateur</div>
+          <label class="check"><input type="checkbox" id="setCreator"><span>Ajouter des couteaux et capturer des effets</span></label>
+          <div class="creator-only">
+            <p class="muted small">Bibliothèque perso : <code id="setLibPath">—</code></p>
+            <div class="row">
+              <button class="btn" id="setOpenLib"><svg class="i"><use href="#i-folder"/></svg>Ouvrir</button>
+              <button class="btn" id="setExport" title="Copie ta bibliothèque dans les données de l'extension (pour la version que tu vends)">Intégrer à l'extension</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h">Mises à jour</div>
+          <p class="muted small" id="updInfo">—</p>
+          <div class="row">
+            <button class="btn" id="updCheck"><svg class="i"><use href="#i-refresh"/></svg>Rechercher une mise à jour</button>
+            <button class="btn primary" id="updInstall" hidden><svg class="i"><use href="#i-check"/></svg>Installer</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h">Licence</div>
+          <p class="muted small" id="licInfo">—</p>
+          <div class="row">
+            <button class="btn" id="licOff" hidden>Désactiver ce PC</button>
+            <button class="btn ghost" id="licPortal" hidden>Espace client</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h">Tutoriel</div>
+          <p class="muted small">La visite guidée du panneau, chapitre par chapitre (Dossier CLIPS et Slow / Reverse à faire pour de vrai dans After Effects).</p>
+          <button class="btn wide" id="setTuto"><svg class="i"><use href="#i-play"/></svg>Revoir le tuto</button>
+        </div>
+        <div class="card">
+          <div class="card-h">À propos</div>
+          <p class="muted small" id="aboutInfo"></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="statusbar" id="statusbar">Prêt.</footer>
+  </div>
+
+  <div class="busy" id="busy" hidden><div class="spinner"></div><div class="busy-msg" id="busyMsg">…</div><button class="btn" id="busyCancel" hidden>Annuler</button></div>
+  <div class="toasts" id="toasts"></div>
+  <div class="modal-wrap" id="modal" hidden></div>
+
+  <script src="js/lib/host.js"></script>
+  <script src="js/lib/store.js"></script>
+  <script src="js/dsp.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/cuts.js"></script>
+  <script src="js/video.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/lib/updater.js"></script>
+  <script src="js/lib/license-config.js"></script>
+  <script src="js/lib/license.js"></script>
+  <!-- contenu (couteaux, effets, green screens) : envoyé par le serveur S4LD ; data/*.js seulement en copie de développement -->
+  <script src="js/lib/content.js"></script>
+  <script src="js/library.js"></script>
+  <script src="js/killlib.js"></script>
+  <script src="js/categories.js"></script>
+  <script src="js/tabs/presets.js"></script>
+  <script src="js/tabs/beats.js"></script>
+  <script src="js/tabs/ib.js"></script>
+  <script src="js/tabs/kills.js"></script>
+  <script src="js/tabs/knives.js"></script>
+  <script src="js/tabs/effects.js"></script>
+  <script src="js/tabs/greenscreen.js"></script>
+  <script src="js/tabs/text.js"></script>
+  <script src="js/tabs/settings.js"></script>
+  <script src="js/tuto.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
